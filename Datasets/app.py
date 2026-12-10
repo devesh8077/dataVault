@@ -1,5 +1,5 @@
 """
-dataVault (Cloud-Ready + Auto-Setup + Backup Download + Dataset Clear + Data Quality + Gold Download)
+dataVault (Cloud-Ready + Auto-Setup + Bronze & Silver Full Tabs + Dataset Clear + Quality + Gold Download + History)
 CSV files -> Bronze (raw) -> Silver (clean) -> Gold (final)
 """
 import io
@@ -51,28 +51,28 @@ THEMES = {
         "bg": "#F4F6FA", "surface": "#FFFFFF", "sidebar": "#FFFFFF",
         "border": "#DDE3EC", "border_strong": "#C3CCD9",
         "text": "#0F172A", "muted": "#5B6B7F",
-        "primary": "#1D4ED8", "primary_text": "#1D4ED8", "primary_soft": "#E8EFFD",
-        "cta": "#C2410C", "cta_hover": "#9A3412", "cta_text": "#FFFFFF",
+        "primary": "#1D4ED8", "primary-text": "#1D4ED8", "primary-soft": "#E8EFFD",
+        "cta": "#C2410C", "cta-hover": "#9A3412", "cta-text": "#FFFFFF",
         "shadow": "0 1px 3px rgba(15,23,42,.08)",
-        "ok": "#15803D", "ok_bg": "#E7F6EC",
+        "ok": "#15803D", "ok-bg": "#E7F6EC",
     },
     "Clean Light (Green)": {
         "bg": "#F4F7F5", "surface": "#FFFFFF", "sidebar": "#FFFFFF",
         "border": "#DCE5DF", "border_strong": "#C2D0C7",
         "text": "#10231A", "muted": "#566B5E",
-        "primary": "#15803D", "primary_text": "#15803D", "primary_soft": "#E6F4EA",
-        "cta": "#C2410C", "cta_hover": "#9A3412", "cta_text": "#FFFFFF",
+        "primary": "#15803D", "primary-text": "#15803D", "primary-soft": "#E6F4EA",
+        "cta": "#C2410C", "cta-hover": "#9A3412", "cta-text": "#FFFFFF",
         "shadow": "0 1px 3px rgba(16,35,26,.08)",
-        "ok": "#15803D", "ok_bg": "#E6F4EA",
+        "ok": "#15803D", "ok-bg": "#E6F4EA",
     },
     "Slate Dark (Indigo)": {
         "bg": "#0F172A", "surface": "#172036", "sidebar": "#0B1220",
         "border": "#2A3A55", "border_strong": "#3B4D6B",
         "text": "#E2E8F0", "muted": "#94A3B8",
-        "primary": "#4338CA", "primary-text": "#A5B4FC", "primary_soft": "#1E2A4A",
-        "cta": "#F59E0B", "cta_hover": "#FBBF24", "cta_text": "#1B1405",
+        "primary": "#4338CA", "primary-text": "#A5B4FC", "primary-soft": "#1E2A4A",
+        "cta": "#F59E0B", "cta-hover": "#FBBF24", "cta-text": "#1B1405",
         "shadow": "0 1px 3px rgba(0,0,0,.4)",
-        "ok": "#4ADE80", "ok_bg": "rgba(74,222,128,.12)",
+        "ok": "#4ADE80", "ok-bg": "rgba(74,222,128,.12)",
     },
 }
 
@@ -89,7 +89,7 @@ with st.sidebar:
     st.divider()
     theme_name = st.selectbox("Theme", THEME_NAMES, index=THEME_NAMES.index(DEFAULT_THEME))
 
-T = THEMES[theme_name]
+T = THEMES.get(theme_name, THEMES["Slate Dark (Indigo)"])
 
 st.markdown(
     f"""
@@ -102,9 +102,12 @@ st.markdown(
   --primary:{T.get('primary', '#4338CA')};
   --primary-text:{T.get('primary-text') or T.get('primary_text') or '#A5B4FC'};
   --primary-soft:{T.get('primary-soft') or T.get('primary_soft') or '#1E2A4A'};
-  --cta:{T.get('cta', '#F59E0B')}; --cta-hover:{T.get('cta_hover', '#FBBF24')}; --cta-text:{T.get('cta_text', '#1B1405')};
+  --cta:{T.get('cta', '#F59E0B')};
+  --cta-hover:{T.get('cta-hover') or T.get('cta_hover') or '#FBBF24'};
+  --cta-text:{T.get('cta-text') or T.get('cta_text') or '#1B1405'};
   --shadow:{T.get('shadow', '0 1px 3px rgba(0,0,0,.4)')};
-  --ok:{T.get('ok', '#4ADE80')}; --ok-bg:{T.get('ok-bg') or T.get('ok_bg') or 'rgba(74,222,128,.12)'};
+  --ok:{T.get('ok', '#4ADE80')};
+  --ok-bg:{T.get('ok-bg') or T.get('ok_bg') or 'rgba(74,222,128,.12)'};
 }}
 </style>
 """,
@@ -487,15 +490,147 @@ def upload_tab():
     selected_del_label = del_col1.selectbox(
         "Choose dataset to clear",
         list(DATASET_LABELS.keys()),
+        key="upload_clear_select",
         label_visibility="collapsed",
     )
-    if del_col2.button("Delete data", type="secondary", use_container_width=True):
+    if del_col2.button("Delete data", key="upload_clear_btn", type="secondary", use_container_width=True):
         try:
             clear_dataset(DATASET_LABELS[selected_del_label])
             st.success(f"{selected_del_label} cleared from Bronze & Silver. Backup kept.")
             st.rerun()
         except Exception as e:
             st.error(f"Could not clear dataset: {e}")
+
+
+def bronze_tab():
+    st.subheader("Bronze layer (raw uploaded data)")
+    st.caption("Full raw datasets currently loaded in Bronze. Only uploaded datasets appear here.")
+    try:
+        active = []
+        for label, tbl in DATASET_LABELS.items():
+            cnt = read(f"SELECT COUNT(*) AS cnt FROM bronze.{tbl};")["cnt"].iloc[0]
+            if cnt > 0:
+                active.append((f"{label} ({cnt:,} rows)", tbl))
+
+        if not active:
+            st.info("No Bronze datasets uploaded yet.")
+            return
+
+        labels = [x[0] for x in active]
+        mapping = dict(active)
+        chosen_label = st.selectbox("Select uploaded Bronze dataset", labels, key="bronze_dataset_select")
+        tbl = mapping[chosen_label]
+
+        df = read(f"SELECT * FROM bronze.{tbl};")
+        st.write(f"**{len(df):,}** rows, **{len(df.columns)}** columns")
+        st.dataframe(df, use_container_width=True, hide_index=True)
+    except Exception as e:
+        st.warning(f"Could not load Bronze layer: {e}")
+
+
+def silver_tab():
+    st.subheader("Silver layer (cleaned data)")
+    st.caption("Full cleaned datasets in Silver for uploaded sources. Only active datasets appear here.")
+    try:
+        active = []
+        for label, tbl in DATASET_LABELS.items():
+            cnt = read(f"SELECT COUNT(*) AS cnt FROM silver.{tbl};")["cnt"].iloc[0]
+            if cnt > 0:
+                active.append((f"{label} ({cnt:,} rows)", tbl))
+
+        if not active:
+            st.info("No Silver datasets available yet.")
+            return
+
+        labels = [x[0] for x in active]
+        mapping = dict(active)
+        chosen_label = st.selectbox("Select uploaded Silver dataset", labels, key="silver_dataset_select")
+        tbl = mapping[chosen_label]
+
+        df = read(f"SELECT * FROM silver.{tbl};")
+        if "dwh_create_date" in df.columns:
+            df = df.drop(columns=["dwh_create_date"])
+        st.write(f"**{len(df):,}** rows, **{len(df.columns)}** columns")
+        st.dataframe(df, use_container_width=True, hide_index=True)
+    except Exception as e:
+        st.warning(f"Could not load Silver layer: {e}")
+
+
+def quality_tab():
+    st.subheader("Data quality: Bronze (raw) vs Silver (cleaned)")
+    st.caption("Proof of deduplication, whitespace trimming, standardization, and sales fixes.")
+    try:
+        audit = read("""
+            SELECT * FROM (
+                SELECT 'CRM Customers' AS dataset, 'crm_cust_info' AS table_name,
+                       (SELECT COUNT(*) FROM bronze.crm_cust_info) AS bronze_rows,
+                       (SELECT COUNT(*) FROM silver.crm_cust_info) AS silver_rows
+                UNION ALL
+                SELECT 'CRM Products', 'crm_prd_info',
+                       (SELECT COUNT(*) FROM bronze.crm_prd_info),
+                       (SELECT COUNT(*) FROM silver.crm_prd_info)
+                UNION ALL
+                SELECT 'CRM Sales', 'crm_sales_details',
+                       (SELECT COUNT(*) FROM bronze.crm_sales_details),
+                       (SELECT COUNT(*) FROM silver.crm_sales_details)
+                UNION ALL
+                SELECT 'ERP Demographics', 'erp_cust_az12',
+                       (SELECT COUNT(*) FROM bronze.erp_cust_az12),
+                       (SELECT COUNT(*) FROM silver.erp_cust_az12)
+                UNION ALL
+                SELECT 'ERP Locations', 'erp_loc_a101',
+                       (SELECT COUNT(*) FROM bronze.erp_loc_a101),
+                       (SELECT COUNT(*) FROM silver.erp_loc_a101)
+                UNION ALL
+                SELECT 'ERP Categories', 'erp_px_cat_g1v2',
+                       (SELECT COUNT(*) FROM bronze.erp_px_cat_g1v2),
+                       (SELECT COUNT(*) FROM silver.erp_px_cat_g1v2)
+            ) sub
+            WHERE bronze_rows > 0 OR silver_rows > 0;
+        """)
+
+        if audit.empty:
+            st.info("No datasets uploaded yet. Upload CSV files in the 1. Upload tab to inspect data quality.")
+            return
+
+        st.dataframe(audit.drop(columns=["table_name"]), use_container_width=True, hide_index=True)
+    except Exception as e:
+        st.warning(f"Could not load quality audit: {e}")
+
+
+def download_tab():
+    st.subheader("Download final (Gold) data")
+    st.caption("Clean, business-ready data. Open the CSV in Excel, Power BI, or ML models.")
+    try:
+        tables = read("SELECT table_name FROM information_schema.tables WHERE table_schema = 'gold' ORDER BY 1;")
+        all_names = tables["table_name"].tolist()
+    except Exception as e:
+        st.error(f"Could not read the Gold layer: {e}")
+        return
+
+    active_names = []
+    for t in all_names:
+        cnt = read(f'SELECT COUNT(*) AS cnt FROM gold."{t}";')["cnt"].iloc[0]
+        if cnt > 0:
+            active_names.append(t)
+
+    if not active_names:
+        st.info("No Gold data available yet. Upload your CSV files in the 1. Upload tab first.")
+        return
+
+    name = st.selectbox("Choose a Gold table", active_names, key="gold_table_select")
+    data = read(f'SELECT * FROM gold."{name}";')
+    st.write(f"**{len(data):,}** rows, **{len(data.columns)}** columns")
+    st.dataframe(data.head(100), use_container_width=True, hide_index=True)
+    st.download_button(
+        "Download as CSV",
+        data.to_csv(index=False).encode("utf-8-sig"),
+        f"gold_{name}.csv",
+        "text/csv",
+        key="gold_csv_download",
+        type="primary",
+    )
+
 
 def history_tab():
     st.subheader("Upload history (audit log and backups)")
@@ -550,97 +685,6 @@ def history_tab():
         st.warning(f"Could not read history: {e}")
 
 
-def quality_tab():
-    st.subheader("Data quality: Bronze (raw) vs Silver (cleaned)")
-    st.caption("Proof of deduplication, whitespace trimming, standardization, and sales fixes.")
-    try:
-        audit = read("""
-            SELECT * FROM (
-                SELECT 'CRM Customers' AS dataset, 'crm_cust_info' AS table_name,
-                       (SELECT COUNT(*) FROM bronze.crm_cust_info) AS bronze_rows,
-                       (SELECT COUNT(*) FROM silver.crm_cust_info) AS silver_rows
-                UNION ALL
-                SELECT 'CRM Products', 'crm_prd_info',
-                       (SELECT COUNT(*) FROM bronze.crm_prd_info),
-                       (SELECT COUNT(*) FROM silver.crm_prd_info)
-                UNION ALL
-                SELECT 'CRM Sales', 'crm_sales_details',
-                       (SELECT COUNT(*) FROM bronze.crm_sales_details),
-                       (SELECT COUNT(*) FROM silver.crm_sales_details)
-                UNION ALL
-                SELECT 'ERP Demographics', 'erp_cust_az12',
-                       (SELECT COUNT(*) FROM bronze.erp_cust_az12),
-                       (SELECT COUNT(*) FROM silver.erp_cust_az12)
-                UNION ALL
-                SELECT 'ERP Locations', 'erp_loc_a101',
-                       (SELECT COUNT(*) FROM bronze.erp_loc_a101),
-                       (SELECT COUNT(*) FROM silver.erp_loc_a101)
-                UNION ALL
-                SELECT 'ERP Categories', 'erp_px_cat_g1v2',
-                       (SELECT COUNT(*) FROM bronze.erp_px_cat_g1v2),
-                       (SELECT COUNT(*) FROM silver.erp_px_cat_g1v2)
-            ) sub
-            WHERE bronze_rows > 0 OR silver_rows > 0;
-        """)
-
-        if audit.empty:
-            st.info("No datasets uploaded yet. Upload CSV files in the 1. Upload tab to inspect data quality.")
-            return
-
-        st.dataframe(audit.drop(columns=["table_name"]), use_container_width=True, hide_index=True)
-
-        st.divider()
-        dataset_options = dict(zip(audit["dataset"], audit["table_name"]))
-        selected_label = st.selectbox("Select uploaded dataset to preview sample", list(dataset_options.keys()))
-        tbl = dataset_options[selected_label]
-
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("**Bronze sample**")
-            st.dataframe(read(f"SELECT * FROM bronze.{tbl} LIMIT 15;"), use_container_width=True, hide_index=True)
-        with c2:
-            st.markdown("**Silver sample**")
-            silver_df = read(f"SELECT * FROM silver.{tbl} LIMIT 15;")
-            if "dwh_create_date" in silver_df.columns:
-                silver_df = silver_df.drop(columns=["dwh_create_date"])
-            st.dataframe(silver_df, use_container_width=True, hide_index=True)
-    except Exception as e:
-        st.warning(f"Could not load quality audit: {e}")
-
-
-def download_tab():
-    st.subheader("Download final (Gold) data")
-    st.caption("Clean, business-ready data. Open the CSV in Excel, Power BI, or ML models.")
-    try:
-        tables = read("SELECT table_name FROM information_schema.tables WHERE table_schema = 'gold' ORDER BY 1;")
-        all_names = tables["table_name"].tolist()
-    except Exception as e:
-        st.error(f"Could not read the Gold layer: {e}")
-        return
-
-    active_names = []
-    for t in all_names:
-        cnt = read(f'SELECT COUNT(*) AS cnt FROM gold."{t}";')["cnt"].iloc[0]
-        if cnt > 0:
-            active_names.append(t)
-
-    if not active_names:
-        st.info("No Gold data available yet. Upload your CSV files in the 1. Upload tab first.")
-        return
-
-    name = st.selectbox("Choose a Gold table", active_names)
-    data = read(f'SELECT * FROM gold."{name}";')
-    st.write(f"**{len(data):,}** rows, **{len(data.columns)}** columns")
-    st.dataframe(data.head(100), use_container_width=True, hide_index=True)
-    st.download_button(
-        "Download as CSV",
-        data.to_csv(index=False).encode("utf-8-sig"),
-        f"gold_{name}.csv",
-        "text/csv",
-        type="primary",
-    )
-
-
 # ---------------------------------------------------------------
 # 5. RUN THE APP
 # ---------------------------------------------------------------
@@ -649,7 +693,7 @@ try:
     with st.sidebar:
         st.markdown('<span class="status-pill">● PostgreSQL connected</span>', unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("Refresh data", use_container_width=True):
+        if st.button("Refresh data", key="sidebar_refresh_btn", use_container_width=True):
             st.cache_data.clear()
             st.rerun()
 except Exception as e:
@@ -666,12 +710,18 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2, tab3, tab4 = st.tabs(["1. Upload", "2. Data quality", "3. Download", "4. History"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    ["1. Upload", "2. Bronze", "3. Silver", "4. Data quality", "5. Download", "6. History"]
+)
 with tab1:
     upload_tab()
 with tab2:
-    quality_tab()
+    bronze_tab()
 with tab3:
-    download_tab()
+    silver_tab()
 with tab4:
+    quality_tab()
+with tab5:
+    download_tab()
+with tab6:
     history_tab() 
