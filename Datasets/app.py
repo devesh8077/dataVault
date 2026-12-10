@@ -15,7 +15,7 @@ st.set_page_config(
     page_title="dataVault | Modern Data Warehouse",
     page_icon="🗄️",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------
@@ -179,23 +179,34 @@ button[kind="secondary"] p, button[data-testid="stBaseButton-secondary"] p { col
 button[kind="secondary"]:hover, button[data-testid="stBaseButton-secondary"]:hover { border-color:var(--primary-text) !important; }
 button:focus-visible { outline:2px solid var(--primary-text) !important; outline-offset:2px; }
 
-/* ---------- TABS (big pill style) ---------- */
+/* ---------- TABS (professional nav bar) ---------- */
 .stTabs [data-baseweb="tab-list"], .stTabs div[role="tablist"] {
-  gap:8px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
-  padding:8px !important; border-radius:16px !important; margin-bottom:14px !important; flex-wrap:wrap !important; }
-.stTabs button[role="tab"] {
-  flex:1 1 0; min-width:140px; justify-content:center !important; background:transparent !important;
-  border:1px solid transparent !important; border-radius:11px !important; padding:14px 18px !important;
-  height:auto !important; transition:background .15s, border-color .15s; }
-.stTabs button[role="tab"] p { color:#CFCFCF !important; font-weight:700 !important; font-size:1.08rem !important;
-  margin:0 !important; letter-spacing:.01em; }
-.stTabs button[role="tab"]:hover { background:var(--primary-soft) !important; border-color:rgba(198,255,0,.35) !important; }
+  gap:10px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
+  padding:10px !important; border-radius:16px !important; margin-bottom:16px !important; flex-wrap:wrap !important;
+  box-shadow:var(--shadow); }
+.stTabs button[role="tab"], .stTabs button[data-baseweb="tab"] {
+  flex:1 1 0; min-width:150px; justify-content:center !important; background:transparent !important;
+  border:1px solid transparent !important; border-radius:12px !important; padding:18px 22px !important;
+  height:auto !important; transition:background .15s, border-color .15s, color .15s; outline:none !important; box-shadow:none !important; }
+.stTabs button[role="tab"] p, .stTabs button[role="tab"] div, .stTabs button[data-baseweb="tab"] p {
+  color:#D4D4D4 !important; font-family:'Inter', system-ui, sans-serif !important; font-weight:800 !important;
+  font-size:1.3rem !important; line-height:1.2 !important; margin:0 !important; letter-spacing:-0.01em; }
+.stTabs button[role="tab"]:hover { background:var(--primary-soft) !important; border-color:rgba(198,255,0,.40) !important; }
 .stTabs button[role="tab"]:hover p { color:var(--primary-text) !important; }
+.stTabs button[role="tab"]:focus, .stTabs button[role="tab"]:focus-visible { outline:none !important; box-shadow:none !important; }
 .stTabs button[role="tab"][aria-selected="true"] { background:var(--cta) !important; border-color:var(--cta) !important;
-  box-shadow:0 0 20px rgba(198,255,0,.30); }
-.stTabs button[role="tab"][aria-selected="true"] p { color:var(--cta-text) !important; font-weight:800 !important; }
+  box-shadow:0 0 24px rgba(198,255,0,.32) !important; }
+.stTabs button[role="tab"][aria-selected="true"] p, .stTabs button[role="tab"][aria-selected="true"] div {
+  color:var(--cta-text) !important; font-weight:900 !important; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none !important; }
 .stTabs [data-baseweb="tab-panel"] { padding-top:18px !important; }
+
+/* ---------- TOOLBAR ROW (status + refresh) ---------- */
+.status-wrap { display:flex; justify-content:flex-end; align-items:center; min-height:42px; }
+
+/* ---------- SIDEBAR REMOVED: full-width page ---------- */
+section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"],
+[data-testid="stSidebarNav"] { display:none !important; }
 
 /* ---------- INPUTS ---------- */
 div[data-baseweb="select"] > div, div[data-baseweb="input"] > div, .stDateInput input, .stTextInput input {
@@ -239,8 +250,8 @@ div[data-testid="stToast"] { background:var(--surface) !important; border:1px so
   .hero-right { justify-content:flex-start; overflow-x:auto; }
   .phone { width:210px; flex-shrink:0; }
   .topbar-badge { display:none; }
-  .stTabs button[role="tab"] { min-width:46%; padding:11px 10px !important; }
-  .stTabs button[role="tab"] p { font-size:.95rem !important; }
+  .stTabs button[role="tab"] { min-width:46%; padding:12px 10px !important; }
+  .stTabs button[role="tab"] p { font-size:1rem !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
@@ -653,7 +664,7 @@ def quality_tab():
         """)
 
         if audit.empty:
-            st.info("No datasets uploaded yet. Upload CSV files in the 1. Upload tab to inspect data quality.")
+            st.info("No datasets uploaded yet. Upload CSV files in the Upload tab to inspect data quality.")
             return
 
         st.dataframe(audit.drop(columns=["table_name"]), use_container_width=True, hide_index=True)
@@ -678,7 +689,7 @@ def download_tab():
             active_names.append(t)
 
     if not active_names:
-        st.info("No Gold data available yet. Upload your CSV files in the 1. Upload tab first.")
+        st.info("No Gold data available yet. Upload your CSV files in the Upload tab first.")
         return
 
     name = st.selectbox("Choose a Gold table", active_names, key="gold_table_select")
@@ -753,12 +764,6 @@ def history_tab():
 # ---------------------------------------------------------------
 try:
     init_db()
-    with st.sidebar:
-        st.markdown('<span class="status-pill">● PostgreSQL connected</span>', unsafe_allow_html=True)
-        st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("Refresh data", key="sidebar_refresh_btn", use_container_width=True):
-            st.cache_data.clear()
-            st.rerun()
 except Exception as e:
     st.error(f"Cannot connect to PostgreSQL. Check the DB settings or Secrets.\n\n{e}")
     st.stop()
@@ -808,6 +813,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ---- STATUS + REFRESH (centered) ----
+_c1, _c2, _c3, _c4 = st.columns([3, 2, 2, 3])
+with _c2:
+    st.markdown('<div class="status-wrap"><span class="status-pill">● PostgreSQL connected</span></div>', unsafe_allow_html=True)
+with _c3:
+    if st.button("Refresh data", key="main_refresh_btn", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
 # ---- SECTION HEADING ----
 st.markdown(
     """
@@ -817,7 +831,7 @@ st.markdown(
 )
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
-    ["1. Upload", "2. Bronze", "3. Silver", "4. Data quality", "5. Download", "6. History"]
+    ["Upload", "Bronze", "Silver", "Data Quality", "Download", "History"]
 )
 with tab1:
     upload_tab()
@@ -830,4 +844,4 @@ with tab4:
 with tab5:
     download_tab()
 with tab6:
-    history_tab() 
+    history_tab()
