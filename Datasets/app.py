@@ -179,27 +179,34 @@ button[kind="secondary"] p, button[data-testid="stBaseButton-secondary"] p { col
 button[kind="secondary"]:hover, button[data-testid="stBaseButton-secondary"]:hover { border-color:var(--primary-text) !important; }
 button:focus-visible { outline:2px solid var(--primary-text) !important; outline-offset:2px; }
 
-/* ---------- TABS (professional nav bar) ---------- */
-.stTabs [data-baseweb="tab-list"], .stTabs div[role="tablist"] {
-  gap:10px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
-  padding:10px !important; border-radius:16px !important; margin-bottom:16px !important; flex-wrap:wrap !important;
-  box-shadow:var(--shadow); }
-.stTabs button[role="tab"], .stTabs button[data-baseweb="tab"] {
-  flex:1 1 0; min-width:150px; justify-content:center !important; background:transparent !important;
-  border:1px solid transparent !important; border-radius:12px !important; padding:18px 22px !important;
-  height:auto !important; transition:background .15s, border-color .15s, color .15s; outline:none !important; box-shadow:none !important; }
-.stTabs button[role="tab"] p, .stTabs button[role="tab"] div, .stTabs button[data-baseweb="tab"] p {
-  color:#D4D4D4 !important; font-family:'Inter', system-ui, sans-serif !important; font-weight:800 !important;
-  font-size:1.3rem !important; line-height:1.2 !important; margin:0 !important; letter-spacing:-0.01em; }
-.stTabs button[role="tab"]:hover { background:var(--primary-soft) !important; border-color:rgba(198,255,0,.40) !important; }
-.stTabs button[role="tab"]:hover p { color:var(--primary-text) !important; }
-.stTabs button[role="tab"]:focus, .stTabs button[role="tab"]:focus-visible { outline:none !important; box-shadow:none !important; }
-.stTabs button[role="tab"][aria-selected="true"] { background:var(--cta) !important; border-color:var(--cta) !important;
-  box-shadow:0 0 24px rgba(198,255,0,.32) !important; }
-.stTabs button[role="tab"][aria-selected="true"] p, .stTabs button[role="tab"][aria-selected="true"] div {
-  color:var(--cta-text) !important; font-weight:900 !important; }
+/* ---------- TABS (nav bar; works with new + old Streamlit tab markup) ---------- */
+[data-testid="stTabs"] [role="tablist"], .stTabs [data-baseweb="tab-list"] {
+  gap:18px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
+  padding:12px !important; border-radius:18px !important; margin-bottom:18px !important;
+  box-shadow:var(--shadow); overflow-x:auto !important; }
+[data-testid="stTabs"] [role="tablist"]::after { display:none !important; }
+[data-testid="stTabs"] .react-aria-SelectionIndicator,
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none !important; }
-.stTabs [data-baseweb="tab-panel"] { padding-top:18px !important; }
+
+[data-testid="stTab"], [data-testid="stTabs"] [role="tab"] {
+  flex:1 1 0; min-width:150px; justify-content:center !important; text-align:center;
+  height:auto !important; padding:20px 28px !important; border-radius:12px !important;
+  background:transparent !important; border:1px solid transparent !important;
+  color:#FFFFFF !important; font-family:'Inter', system-ui, sans-serif !important;
+  font-size:1.45rem !important; font-weight:800 !important; letter-spacing:-0.01em; line-height:1.2 !important;
+  outline:none !important; box-shadow:none !important; transition:background .15s, border-color .15s, color .15s; }
+[data-testid="stTab"] *, [data-testid="stTabs"] [role="tab"] * {
+  color:inherit !important; font-size:inherit !important; font-weight:inherit !important;
+  font-family:inherit !important; margin:0 !important; line-height:inherit !important; }
+
+[data-testid="stTab"][data-hovered], [data-testid="stTab"]:hover, [data-testid="stTabs"] [role="tab"]:hover {
+  background:var(--primary-soft) !important; border-color:var(--primary-text) !important; color:var(--primary-text) !important; }
+[data-testid="stTab"][data-focus-visible], [data-testid="stTab"]:focus { outline:none !important; box-shadow:none !important; }
+
+[data-testid="stTab"][data-selected], [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+  background:var(--cta) !important; border-color:var(--cta) !important; color:var(--cta-text) !important;
+  font-weight:900 !important; box-shadow:0 0 26px rgba(198,255,0,.35) !important; }
+[data-testid="stTabPanel"], .stTabs [data-baseweb="tab-panel"] { padding-top:18px !important; }
 
 /* ---------- TOOLBAR ROW (status + refresh) ---------- */
 .status-wrap { display:flex; justify-content:flex-end; align-items:center; min-height:42px; }
@@ -250,8 +257,7 @@ div[data-testid="stToast"] { background:var(--surface) !important; border:1px so
   .hero-right { justify-content:flex-start; overflow-x:auto; }
   .phone { width:210px; flex-shrink:0; }
   .topbar-badge { display:none; }
-  .stTabs button[role="tab"] { min-width:46%; padding:12px 10px !important; }
-  .stTabs button[role="tab"] p { font-size:1rem !important; }
+  [data-testid="stTab"] { min-width:46%; padding:12px 10px !important; font-size:1.05rem !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
@@ -844,4 +850,4 @@ with tab4:
 with tab5:
     download_tab()
 with tab6:
-    history_tab()
+    history_tab() 
