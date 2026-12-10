@@ -1,5 +1,5 @@
 """
-dataVault (Cloud-Ready + Auto-Setup + Backup Download + Data Quality + Gold Download)
+dataVault (Cloud-Ready + Auto-Setup + Backup Download + Dataset Clear + Data Quality + Gold Download)
 CSV files -> Bronze (raw) -> Silver (clean) -> Gold (final)
 """
 import io
@@ -34,6 +34,15 @@ FILES = {
     "px_cat_g1v2.csv": "erp_px_cat_g1v2",
 }
 
+DATASET_LABELS = {
+    "CRM Customers": "crm_cust_info",
+    "CRM Products": "crm_prd_info",
+    "CRM Sales": "crm_sales_details",
+    "ERP Demographics": "erp_cust_az12",
+    "ERP Locations": "erp_loc_a101",
+    "ERP Categories": "erp_px_cat_g1v2",
+}
+
 # ---------------------------------------------------------------
 # 2. THEMES
 # ---------------------------------------------------------------
@@ -60,7 +69,7 @@ THEMES = {
         "bg": "#0F172A", "surface": "#172036", "sidebar": "#0B1220",
         "border": "#2A3A55", "border_strong": "#3B4D6B",
         "text": "#E2E8F0", "muted": "#94A3B8",
-        "primary": "#4338CA", "primary_text": "#A5B4FC", "primary_soft": "#1E2A4A",
+        "primary": "#4338CA", "primary-text": "#A5B4FC", "primary_soft": "#1E2A4A",
         "cta": "#F59E0B", "cta_hover": "#FBBF24", "cta_text": "#1B1405",
         "shadow": "0 1px 3px rgba(0,0,0,.4)",
         "ok": "#4ADE80", "ok_bg": "rgba(74,222,128,.12)",
@@ -425,6 +434,18 @@ def run_silver():
     st.cache_data.clear()
 
 
+def clear_dataset(table_name):
+    conn = connect()
+    conn.autocommit = True
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f"TRUNCATE TABLE bronze.{table_name};")
+            cur.execute(f"TRUNCATE TABLE silver.{table_name};")
+    finally:
+        conn.close()
+    st.cache_data.clear()
+
+
 # ---------------------------------------------------------------
 # 4. TABS
 # ---------------------------------------------------------------
@@ -455,6 +476,23 @@ def upload_tab():
                     st.success("Done. Silver and Gold are up to date.")
                 except Exception as e:
                     st.error(f"Cleaning failed: {e}")
+
+    st.divider()
+    st.subheader("Delete dataset data (keeps backups)")
+    st.caption("Removes rows from Bronze & Silver for the selected dataset. Backup CSVs remain saved.")
+    del_col1, del_col2 = st.columns([3, 1])
+    selected_del_label = del_col1.selectbox(
+        "Choose dataset to clear",
+        list(DATASET_LABELS.keys()),
+        label_visibility="collapsed",
+    )
+    if del_col2.button("Delete data", type="secondary", use_container_width=True):
+        try:
+            clear_dataset(DATASET_LABELS[selected_del_label])
+            st.success(f"{selected_del_label} cleared from Bronze & Silver. Backup kept.")
+            st.rerun()
+        except Exception as e:
+            st.error(f"Could not clear dataset: {e}")
 
     st.divider()
     st.subheader("Upload history (audit log and backups)")
@@ -592,8 +630,9 @@ def download_tab():
         data.to_csv(index=False).encode("utf-8-sig"),
         f"gold_{name}.csv",
         "text/csv",
-        type="primary", 
+        type="primary",
     )
+
 
 # ---------------------------------------------------------------
 # 5. RUN THE APP
@@ -626,5 +665,4 @@ with tab1:
 with tab2:
     quality_tab()
 with tab3:
-    download_tab() 
-    
+    download_tab()
