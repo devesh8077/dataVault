@@ -529,6 +529,7 @@ def history_tab():
             selected_label = c1.selectbox(
                 "Select backup to download",
                 list(options.keys()),
+                key="history_backup_select",
                 label_visibility="collapsed",
             )
             selected_row = options[selected_label]
@@ -540,6 +541,7 @@ def history_tab():
                 data=backup_bytes,
                 file_name=os.path.basename(selected_row["saved_file_path"]),
                 mime="text/csv",
+                key="history_backup_download",
                 type="primary",
                 use_container_width=True,
             )
