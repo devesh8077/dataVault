@@ -181,19 +181,19 @@ button:focus-visible { outline:2px solid var(--primary-text) !important; outline
 
 /* ---------- TABS (nav bar; works with new + old Streamlit tab markup) ---------- */
 [data-testid="stTabs"] [role="tablist"], .stTabs [data-baseweb="tab-list"] {
-  gap:18px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
-  padding:12px !important; border-radius:18px !important; margin-bottom:18px !important;
+  gap:14px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
+  padding:10px !important; border-radius:16px !important; margin-bottom:18px !important;
   box-shadow:var(--shadow); overflow-x:auto !important; }
 [data-testid="stTabs"] [role="tablist"]::after { display:none !important; }
 [data-testid="stTabs"] .react-aria-SelectionIndicator,
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none !important; }
 
 [data-testid="stTab"], [data-testid="stTabs"] [role="tab"] {
-  flex:1 1 0; min-width:150px; justify-content:center !important; text-align:center;
-  height:auto !important; padding:20px 28px !important; border-radius:12px !important;
-  background:transparent !important; border:1px solid transparent !important;
+  flex:1 1 0; min-width:max-content; display:flex !important; align-items:center !important; justify-content:center !important;
+  text-align:center; white-space:nowrap !important; height:auto !important; padding:16px 22px !important;
+  border-radius:12px !important; background:transparent !important; border:1px solid transparent !important;
   color:#FFFFFF !important; font-family:'Inter', system-ui, sans-serif !important;
-  font-size:1.45rem !important; font-weight:800 !important; letter-spacing:-0.01em; line-height:1.2 !important;
+  font-size:1.12rem !important; font-weight:700 !important; letter-spacing:0; line-height:1.2 !important;
   outline:none !important; box-shadow:none !important; transition:background .15s, border-color .15s, color .15s; }
 [data-testid="stTab"] *, [data-testid="stTabs"] [role="tab"] * {
   color:inherit !important; font-size:inherit !important; font-weight:inherit !important;
@@ -205,7 +205,7 @@ button:focus-visible { outline:2px solid var(--primary-text) !important; outline
 
 [data-testid="stTab"][data-selected], [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
   background:var(--cta) !important; border-color:var(--cta) !important; color:var(--cta-text) !important;
-  font-weight:900 !important; box-shadow:0 0 26px rgba(198,255,0,.35) !important; }
+  font-weight:800 !important; box-shadow:0 0 22px rgba(198,255,0,.35) !important; }
 [data-testid="stTabPanel"], .stTabs [data-baseweb="tab-panel"] { padding-top:18px !important; }
 
 /* ---------- TOOLBAR ROW (status + refresh) ---------- */
@@ -257,7 +257,7 @@ div[data-testid="stToast"] { background:var(--surface) !important; border:1px so
   .hero-right { justify-content:flex-start; overflow-x:auto; }
   .phone { width:210px; flex-shrink:0; }
   .topbar-badge { display:none; }
-  [data-testid="stTab"] { min-width:46%; padding:12px 10px !important; font-size:1.05rem !important; }
+  [data-testid="stTab"] { min-width:max-content; padding:12px 14px !important; font-size:1rem !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
