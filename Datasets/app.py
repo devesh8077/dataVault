@@ -510,43 +510,55 @@ def quality_tab():
     st.caption("Proof of deduplication, whitespace trimming, standardization, and sales fixes.")
     try:
         audit = read("""
-            SELECT 'CRM Customers' AS dataset,
-                   (SELECT COUNT(*) FROM bronze.crm_cust_info) AS bronze_rows,
-                   (SELECT COUNT(*) FROM silver.crm_cust_info) AS silver_rows
-            UNION ALL
-            SELECT 'CRM Products',
-                   (SELECT COUNT(*) FROM bronze.crm_prd_info),
-                   (SELECT COUNT(*) FROM silver.crm_prd_info)
-            UNION ALL
-            SELECT 'CRM Sales',
-                   (SELECT COUNT(*) FROM bronze.crm_sales_details),
-                   (SELECT COUNT(*) FROM silver.crm_sales_details)
-            UNION ALL
-            SELECT 'ERP Demographics',
-                   (SELECT COUNT(*) FROM bronze.erp_cust_az12),
-                   (SELECT COUNT(*) FROM silver.erp_cust_az12)
-            UNION ALL
-            SELECT 'ERP Locations',
-                   (SELECT COUNT(*) FROM bronze.erp_loc_a101),
-                   (SELECT COUNT(*) FROM silver.erp_loc_a101)
-            UNION ALL
-            SELECT 'ERP Categories',
-                   (SELECT COUNT(*) FROM bronze.erp_px_cat_g1v2),
-                   (SELECT COUNT(*) FROM silver.erp_px_cat_g1v2);
+            SELECT * FROM (
+                SELECT 'CRM Customers' AS dataset, 'crm_cust_info' AS table_name,
+                       (SELECT COUNT(*) FROM bronze.crm_cust_info) AS bronze_rows,
+                       (SELECT COUNT(*) FROM silver.crm_cust_info) AS silver_rows
+                UNION ALL
+                SELECT 'CRM Products', 'crm_prd_info',
+                       (SELECT COUNT(*) FROM bronze.crm_prd_info),
+                       (SELECT COUNT(*) FROM silver.crm_prd_info)
+                UNION ALL
+                SELECT 'CRM Sales', 'crm_sales_details',
+                       (SELECT COUNT(*) FROM bronze.crm_sales_details),
+                       (SELECT COUNT(*) FROM silver.crm_sales_details)
+                UNION ALL
+                SELECT 'ERP Demographics', 'erp_cust_az12',
+                       (SELECT COUNT(*) FROM bronze.erp_cust_az12),
+                       (SELECT COUNT(*) FROM silver.erp_cust_az12)
+                UNION ALL
+                SELECT 'ERP Locations', 'erp_loc_a101',
+                       (SELECT COUNT(*) FROM bronze.erp_loc_a101),
+                       (SELECT COUNT(*) FROM silver.erp_loc_a101)
+                UNION ALL
+                SELECT 'ERP Categories', 'erp_px_cat_g1v2',
+                       (SELECT COUNT(*) FROM bronze.erp_px_cat_g1v2),
+                       (SELECT COUNT(*) FROM silver.erp_px_cat_g1v2)
+            ) sub
+            WHERE bronze_rows > 0 OR silver_rows > 0;
         """)
-        st.dataframe(audit, use_container_width=True, hide_index=True)
+
+        if audit.empty:
+            st.info("No datasets uploaded yet. Upload CSV files in the 1. Upload tab to inspect data quality.")
+            return
+
+        st.dataframe(audit.drop(columns=["table_name"]), use_container_width=True, hide_index=True)
 
         st.divider()
+        dataset_options = dict(zip(audit["dataset"], audit["table_name"]))
+        selected_label = st.selectbox("Select uploaded dataset to preview sample", list(dataset_options.keys()))
+        tbl = dataset_options[selected_label]
+
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown("**Bronze sample** (`bronze.crm_cust_info`)")
-            st.dataframe(read("SELECT * FROM bronze.crm_cust_info LIMIT 15;"), use_container_width=True, hide_index=True)
+            st.markdown("**Bronze sample**")
+            st.dataframe(read(f"SELECT * FROM bronze.{tbl} LIMIT 15;"), use_container_width=True, hide_index=True)
         with c2:
-            st.markdown("**Silver sample** (`silver.crm_cust_info`)")
-            st.dataframe(
-                read("SELECT cst_id, cst_key, cst_firstname, cst_lastname, cst_marital_status, cst_gndr FROM silver.crm_cust_info LIMIT 15;"),
-                use_container_width=True, hide_index=True
-            )
+            st.markdown("**Silver sample**")
+            silver_df = read(f"SELECT * FROM silver.{tbl} LIMIT 15;")
+            if "dwh_create_date" in silver_df.columns:
+                silver_df = silver_df.drop(columns=["dwh_create_date"])
+            st.dataframe(silver_df, use_container_width=True, hide_index=True)
     except Exception as e:
         st.warning(f"Could not load quality audit: {e}")
 
@@ -556,15 +568,22 @@ def download_tab():
     st.caption("Clean, business-ready data. Open the CSV in Excel, Power BI, or ML models.")
     try:
         tables = read("SELECT table_name FROM information_schema.tables WHERE table_schema = 'gold' ORDER BY 1;")
-        names = tables["table_name"].tolist()
+        all_names = tables["table_name"].tolist()
     except Exception as e:
         st.error(f"Could not read the Gold layer: {e}")
         return
-    if not names:
-        st.info("No Gold tables yet. Upload your files first.")
+
+    active_names = []
+    for t in all_names:
+        cnt = read(f'SELECT COUNT(*) AS cnt FROM gold."{t}";')["cnt"].iloc[0]
+        if cnt > 0:
+            active_names.append(t)
+
+    if not active_names:
+        st.info("No Gold data available yet. Upload your CSV files in the 1. Upload tab first.")
         return
 
-    name = st.selectbox("Choose a Gold table", names)
+    name = st.selectbox("Choose a Gold table", active_names)
     data = read(f'SELECT * FROM gold."{name}";')
     st.write(f"**{len(data):,}** rows, **{len(data.columns)}** columns")
     st.dataframe(data.head(100), use_container_width=True, hide_index=True)
@@ -573,9 +592,8 @@ def download_tab():
         data.to_csv(index=False).encode("utf-8-sig"),
         f"gold_{name}.csv",
         "text/csv",
-        type="primary",
+        type="primary", 
     )
-
 
 # ---------------------------------------------------------------
 # 5. RUN THE APP
