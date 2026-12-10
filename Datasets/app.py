@@ -47,56 +47,16 @@ DATASET_LABELS = {
 # ---------------------------------------------------------------
 # 2. THEMES
 # ---------------------------------------------------------------
-THEMES = {
-    "Neon Velocity (Dark)": {
-        "bg": "#0A0A0A", "surface": "#161616", "sidebar": "#0D0D0D",
-        "border": "#262626", "border_strong": "#3A3A3A",
-        "text": "#FFFFFF", "muted": "#9A9A9A",
-        "primary": "#C6FF00", "primary-text": "#C6FF00", "primary-soft": "#1C2400",
-        "cta": "#C6FF00", "cta-hover": "#DFFF5C", "cta-text": "#0A0A0A",
-        "shadow": "0 0 0 1px rgba(198,255,0,.06), 0 8px 24px rgba(0,0,0,.45)",
-        "ok": "#C6FF00", "ok-bg": "rgba(198,255,0,.10)",
-    },
-    "Clean Light (Deep Blue)": {
-        "bg": "#F4F6FA", "surface": "#FFFFFF", "sidebar": "#FFFFFF",
-        "border": "#DDE3EC", "border_strong": "#C3CCD9",
-        "text": "#0F172A", "muted": "#5B6B7F",
-        "primary": "#1D4ED8", "primary-text": "#1D4ED8", "primary-soft": "#E8EFFD",
-        "cta": "#C2410C", "cta-hover": "#9A3412", "cta-text": "#FFFFFF",
-        "shadow": "0 1px 3px rgba(15,23,42,.08)",
-        "ok": "#15803D", "ok-bg": "#E7F6EC",
-    },
-    "Clean Light (Green)": {
-        "bg": "#F4F7F5", "surface": "#FFFFFF", "sidebar": "#FFFFFF",
-        "border": "#DCE5DF", "border_strong": "#C2D0C7",
-        "text": "#10231A", "muted": "#566B5E",
-        "primary": "#15803D", "primary-text": "#15803D", "primary-soft": "#E6F4EA",
-        "cta": "#C2410C", "cta-hover": "#9A3412", "cta-text": "#FFFFFF",
-        "shadow": "0 1px 3px rgba(16,35,26,.08)",
-        "ok": "#15803D", "ok-bg": "#E6F4EA",
-    },
-    "Slate Dark (Indigo)": {
-        "bg": "#0F172A", "surface": "#172036", "sidebar": "#0B1220",
-        "border": "#2A3A55", "border_strong": "#3B4D6B",
-        "text": "#E2E8F0", "muted": "#94A3B8",
-        "primary": "#4338CA", "primary-text": "#A5B4FC", "primary-soft": "#1E2A4A",
-        "cta": "#F59E0B", "cta-hover": "#FBBF24", "cta-text": "#1B1405",
-        "shadow": "0 1px 3px rgba(0,0,0,.4)",
-        "ok": "#4ADE80", "ok-bg": "rgba(74,222,128,.12)",
-    },
+T = {
+    "bg": "#0A0A0A", "surface": "#161616", "sidebar": "#0D0D0D",
+    "border": "#262626", "border_strong": "#3A3A3A",
+    "text": "#FFFFFF", "muted": "#9A9A9A",
+    "primary": "#C6FF00", "primary-text": "#C6FF00", "primary-soft": "#1C2400",
+    "cta": "#C6FF00", "cta-hover": "#DFFF5C", "cta-text": "#0A0A0A",
+    "shadow": "0 0 0 1px rgba(198,255,0,.06), 0 8px 24px rgba(0,0,0,.45)",
+    "ok": "#C6FF00", "ok-bg": "rgba(198,255,0,.10)",
 }
-
-THEME_NAMES = list(THEMES)
-DEFAULT_THEME = "Neon Velocity (Dark)"
-
-with st.sidebar:
-    st.markdown("## dataVault")
-    st.caption("Medallion Data Warehouse")
-    st.divider()
-    theme_name = st.selectbox("Theme", THEME_NAMES, index=THEME_NAMES.index(DEFAULT_THEME))
-
-T = THEMES.get(theme_name, THEMES["Neon Velocity (Dark)"])
-IS_NEON = theme_name == "Neon Velocity (Dark)"
+IS_NEON = True
 
 st.markdown(
     f"""
@@ -219,17 +179,23 @@ button[kind="secondary"] p, button[data-testid="stBaseButton-secondary"] p { col
 button[kind="secondary"]:hover, button[data-testid="stBaseButton-secondary"]:hover { border-color:var(--primary-text) !important; }
 button:focus-visible { outline:2px solid var(--primary-text) !important; outline-offset:2px; }
 
-/* ---------- TABS (pill style) ---------- */
-div[data-baseweb="tab-list"] { gap:10px; border-bottom:none; background:var(--surface); border:1px solid var(--border);
-  padding:8px; border-radius:16px; margin-bottom:10px; flex-wrap:wrap; }
-button[data-baseweb="tab"] { background:transparent; border-radius:10px; padding:10px 20px; height:auto; transition:background .15s; }
-button[data-baseweb="tab"]:hover { background:var(--primary-soft); }
-button[data-baseweb="tab"] p { color:var(--muted); font-weight:700; font-size:.98rem; }
-button[data-baseweb="tab"][aria-selected="true"] { background:var(--cta); box-shadow:0 0 18px rgba(198,255,0,.25); }
-button[data-baseweb="tab"][aria-selected="true"] p { color:var(--cta-text) !important; font-weight:800; }
-div[data-baseweb="tab-highlight"] { background:transparent !important; height:0 !important; }
-div[data-baseweb="tab-border"] { background:transparent !important; }
-div[data-baseweb="tab-panel"] { padding-top:18px; }
+/* ---------- TABS (big pill style) ---------- */
+.stTabs [data-baseweb="tab-list"], .stTabs div[role="tablist"] {
+  gap:8px !important; background:var(--surface) !important; border:1px solid var(--border) !important;
+  padding:8px !important; border-radius:16px !important; margin-bottom:14px !important; flex-wrap:wrap !important; }
+.stTabs button[role="tab"] {
+  flex:1 1 0; min-width:140px; justify-content:center !important; background:transparent !important;
+  border:1px solid transparent !important; border-radius:11px !important; padding:14px 18px !important;
+  height:auto !important; transition:background .15s, border-color .15s; }
+.stTabs button[role="tab"] p { color:#CFCFCF !important; font-weight:700 !important; font-size:1.08rem !important;
+  margin:0 !important; letter-spacing:.01em; }
+.stTabs button[role="tab"]:hover { background:var(--primary-soft) !important; border-color:rgba(198,255,0,.35) !important; }
+.stTabs button[role="tab"]:hover p { color:var(--primary-text) !important; }
+.stTabs button[role="tab"][aria-selected="true"] { background:var(--cta) !important; border-color:var(--cta) !important;
+  box-shadow:0 0 20px rgba(198,255,0,.30); }
+.stTabs button[role="tab"][aria-selected="true"] p { color:var(--cta-text) !important; font-weight:800 !important; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none !important; }
+.stTabs [data-baseweb="tab-panel"] { padding-top:18px !important; }
 
 /* ---------- INPUTS ---------- */
 div[data-baseweb="select"] > div, div[data-baseweb="input"] > div, .stDateInput input, .stTextInput input {
@@ -252,6 +218,19 @@ div[data-testid="stAlert"], div[data-testid="stAlert"] p { color:var(--text) !im
 .status-pill { display:inline-block; padding:5px 12px; border-radius:999px; background:var(--ok-bg);
   border:1px solid var(--ok); color:var(--ok); font-size:0.82rem; font-weight:700; }
 
+div[data-baseweb="select"] > div:focus-within, div[data-baseweb="input"] > div:focus-within {
+  border-color:var(--primary-text) !important; box-shadow:0 0 0 1px var(--primary-text) !important; }
+
+/* ---------- FORCE DARK + LIME (replaces config.toml) ---------- */
+:root, html, body { color-scheme:dark; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stBottom"] { background:var(--bg) !important; }
+[data-testid="stToolbar"], [data-testid="stDecoration"] { background:transparent !important; }
+[data-testid="stSpinner"] i, .stSpinner > div { border-top-color:var(--primary-text) !important; }
+[data-baseweb="checkbox"] > div:first-child, [data-baseweb="radio"] > div:first-child { border-color:var(--primary-text) !important; }
+a, a:visited { color:var(--primary-text) !important; }
+::selection { background:var(--primary-text); color:#0A0A0A; }
+div[data-testid="stToast"] { background:var(--surface) !important; border:1px solid var(--primary-text); }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 980px) {
   .hero { padding:28px 22px; }
@@ -260,6 +239,8 @@ div[data-testid="stAlert"], div[data-testid="stAlert"] p { color:var(--text) !im
   .hero-right { justify-content:flex-start; overflow-x:auto; }
   .phone { width:210px; flex-shrink:0; }
   .topbar-badge { display:none; }
+  .stTabs button[role="tab"] { min-width:46%; padding:11px 10px !important; }
+  .stTabs button[role="tab"] p { font-size:.95rem !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
