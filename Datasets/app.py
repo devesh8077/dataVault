@@ -566,20 +566,35 @@ def upload_tab():
     st.divider()
     st.subheader("Delete dataset data (keeps backups)")
     st.caption("Removes rows from Bronze & Silver for the selected dataset. Backup CSVs remain saved.")
-    del_col1, del_col2 = st.columns([3, 1])
-    selected_del_label = del_col1.selectbox(
-        "Choose dataset to clear",
-        list(DATASET_LABELS.keys()),
-        key="upload_clear_select",
-        label_visibility="collapsed",
-    )
-    if del_col2.button("Delete data", key="upload_clear_btn", type="secondary", use_container_width=True):
-        try:
-            clear_dataset(DATASET_LABELS[selected_del_label])
-            st.success(f"{selected_del_label} cleared from Bronze & Silver. Backup kept.")
-            st.rerun()
-        except Exception as e:
-            st.error(f"Could not clear dataset: {e}")
+
+    try:
+        uploaded_labels = []
+        for label, tbl in DATASET_LABELS.items():
+            b_cnt = read(f"SELECT COUNT(*) AS cnt FROM bronze.{tbl};")["cnt"].iloc[0]
+            s_cnt = read(f"SELECT COUNT(*) AS cnt FROM silver.{tbl};")["cnt"].iloc[0]
+            if b_cnt > 0 or s_cnt > 0:
+                uploaded_labels.append(label)
+
+        if not uploaded_labels:
+            st.info("No uploaded datasets available to delete.")
+            return
+
+        del_col1, del_col2 = st.columns([3, 1])
+        selected_del_label = del_col1.selectbox(
+            "Choose dataset to clear",
+            uploaded_labels,
+            key="upload_clear_select",
+            label_visibility="collapsed",
+        )
+        if del_col2.button("Delete data", key="upload_clear_btn", type="secondary", use_container_width=True):
+            try:
+                clear_dataset(DATASET_LABELS[selected_del_label])
+                st.success(f"{selected_del_label} cleared from Bronze & Silver. Backup kept.")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Could not clear dataset: {e}")
+    except Exception as e:
+        st.warning(f"Could not check uploaded datasets: {e}")
 
 
 def bronze_tab():
