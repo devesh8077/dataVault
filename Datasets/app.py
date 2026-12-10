@@ -497,6 +497,74 @@ def upload_tab():
         except Exception as e:
             st.error(f"Could not clear dataset: {e}")
 
+
+def history_tab():
+    st.subheader("Upload history (audit log and backups)")
+    st.caption("View past uploads and download saved CSV backups.")
+    try:
+        history = read(
+            "SELECT upload_id, file_name, target_table, rows_loaded, status, uploaded_at, saved_file_path "
+            "FROM bronze.upload_history ORDER BY uploaded_at DESC LIMIT 20;"
+        )
+        if history.empty:
+            st.info("No uploads yet.")
+            return
+
+        st.dataframe(
+            history.drop(columns=["upload_id"]),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        available = history[
+            history["saved_file_path"].fillna("").apply(lambda p: bool(p) and os.path.exists(p))
+        ]
+        if not available.empty:
+            st.markdown("#### Download a backup file")
+            options = {
+                f"#{row['upload_id']} | {row['file_name']} ({row['uploaded_at']})": row
+                for _, row in available.iterrows()
+            }
+            c1, c2 = st.columns([3, 1])
+            selected_label = c1.selectbox(
+                "Select backup to download",
+                list(options.keys()),
+                label_visibility="collapsed",
+            )
+            selected_row = options[selected_label]
+            with open(selected_row["saved_file_path"], "rb") as f:
+                backup_bytes = f.read()
+
+            c2.download_button(
+                "Download backup CSV",
+                data=backup_bytes,
+                file_name=os.path.basename(selected_row["saved_file_path"]),
+                mime="text/csv",
+                type="primary",
+                use_container_width=True,
+            )
+        else:
+            st.caption("No local backup files found on disk for these entries.")
+    except Exception as e:
+        st.warning(f"Could not read history: {e}") 
+
+    st.divider()
+    st.subheader("Delete dataset data (keeps backups)")
+    st.caption("Removes rows from Bronze & Silver for the selected dataset. Backup CSVs remain saved.")
+    del_col1, del_col2 = st.columns([3, 1])
+    selected_del_label = del_col1.selectbox(
+        "Choose dataset to clear",
+        list(DATASET_LABELS.keys()),
+        label_visibility="collapsed",
+    )
+    if del_col2.button("Delete data", type="secondary", use_container_width=True):
+        try:
+            clear_dataset(DATASET_LABELS[selected_del_label])
+            st.success(f"{selected_del_label} cleared from Bronze & Silver. Backup kept.")
+            st.rerun()
+        except Exception as e:
+            st.error(f"Could not clear dataset: {e}")
+
     st.divider()
     st.subheader("Upload history (audit log and backups)")
     try:
@@ -662,10 +730,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2, tab3 = st.tabs(["1. Upload", "2. Data quality", "3. Download"])
+tab1, tab2, tab3, tab4 = st.tabs(["1. Upload", "2. Data quality", "3. Download", "4. History"])
 with tab1:
     upload_tab()
 with tab2:
     quality_tab()
 with tab3:
     download_tab()
+with tab4:
+    history_tab() 
