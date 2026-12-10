@@ -1,6 +1,7 @@
 """
 dataVault (Cloud-Ready + Auto-Setup + Bronze & Silver Full Tabs + Dataset Clear + Quality + Gold Download + History)
 CSV files -> Bronze (raw) -> Silver (clean) -> Gold (final)
+DESIGN UPDATE: Velocity-style neon dark UI (only theme / CSS / hero changed, all logic untouched)
 """
 import io
 import os
@@ -47,6 +48,15 @@ DATASET_LABELS = {
 # 2. THEMES
 # ---------------------------------------------------------------
 THEMES = {
+    "Neon Velocity (Dark)": {
+        "bg": "#0A0A0A", "surface": "#161616", "sidebar": "#0D0D0D",
+        "border": "#262626", "border_strong": "#3A3A3A",
+        "text": "#FFFFFF", "muted": "#9A9A9A",
+        "primary": "#C6FF00", "primary-text": "#C6FF00", "primary-soft": "#1C2400",
+        "cta": "#C6FF00", "cta-hover": "#DFFF5C", "cta-text": "#0A0A0A",
+        "shadow": "0 0 0 1px rgba(198,255,0,.06), 0 8px 24px rgba(0,0,0,.45)",
+        "ok": "#C6FF00", "ok-bg": "rgba(198,255,0,.10)",
+    },
     "Clean Light (Deep Blue)": {
         "bg": "#F4F6FA", "surface": "#FFFFFF", "sidebar": "#FFFFFF",
         "border": "#DDE3EC", "border_strong": "#C3CCD9",
@@ -76,12 +86,8 @@ THEMES = {
     },
 }
 
-try:
-    _is_dark = st.context.theme.type == "dark"
-except Exception:
-    _is_dark = False
 THEME_NAMES = list(THEMES)
-DEFAULT_THEME = "Slate Dark (Indigo)" if _is_dark else "Clean Light (Deep Blue)"
+DEFAULT_THEME = "Neon Velocity (Dark)"
 
 with st.sidebar:
     st.markdown("## dataVault")
@@ -89,25 +95,30 @@ with st.sidebar:
     st.divider()
     theme_name = st.selectbox("Theme", THEME_NAMES, index=THEME_NAMES.index(DEFAULT_THEME))
 
-T = THEMES.get(theme_name, THEMES["Slate Dark (Indigo)"])
+T = THEMES.get(theme_name, THEMES["Neon Velocity (Dark)"])
+IS_NEON = theme_name == "Neon Velocity (Dark)"
 
 st.markdown(
     f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap');
 :root {{
-  --bg:{T.get('bg', '#0F172A')}; --surface:{T.get('surface', '#172036')}; --sidebar:{T.get('sidebar', '#0B1220')};
-  --border:{T.get('border', '#2A3A55')}; --border_strong:{T.get('border_strong', '#3B4D6B')};
-  --text:{T.get('text', '#E2E8F0')}; --muted:{T.get('muted', '#94A3B8')};
-  --primary:{T.get('primary', '#4338CA')};
-  --primary-text:{T.get('primary-text') or T.get('primary_text') or '#A5B4FC'};
-  --primary-soft:{T.get('primary-soft') or T.get('primary_soft') or '#1E2A4A'};
-  --cta:{T.get('cta', '#F59E0B')};
-  --cta-hover:{T.get('cta-hover') or T.get('cta_hover') or '#FBBF24'};
-  --cta-text:{T.get('cta-text') or T.get('cta_text') or '#1B1405'};
+  --bg:{T.get('bg', '#0A0A0A')}; --surface:{T.get('surface', '#161616')}; --sidebar:{T.get('sidebar', '#0D0D0D')};
+  --border:{T.get('border', '#262626')}; --border_strong:{T.get('border_strong', '#3A3A3A')};
+  --text:{T.get('text', '#FFFFFF')}; --muted:{T.get('muted', '#9A9A9A')};
+  --primary:{T.get('primary', '#C6FF00')};
+  --primary-text:{T.get('primary-text') or T.get('primary_text') or '#C6FF00'};
+  --primary-soft:{T.get('primary-soft') or T.get('primary_soft') or '#1C2400'};
+  --cta:{T.get('cta', '#C6FF00')};
+  --cta-hover:{T.get('cta-hover') or T.get('cta_hover') or '#DFFF5C'};
+  --cta-text:{T.get('cta-text') or T.get('cta_text') or '#0A0A0A'};
   --shadow:{T.get('shadow', '0 1px 3px rgba(0,0,0,.4)')};
-  --ok:{T.get('ok', '#4ADE80')};
-  --ok-bg:{T.get('ok-bg') or T.get('ok_bg') or 'rgba(74,222,128,.12)'};
+  --ok:{T.get('ok', '#C6FF00')};
+  --ok-bg:{T.get('ok-bg') or T.get('ok_bg') or 'rgba(198,255,0,.10)'};
+  --hero-bg:{'#0F0F0F' if IS_NEON else T.get('primary', '#1D4ED8')};
+  --hero-accent:{'#C6FF00' if IS_NEON else '#FFFFFF'};
+  --hero-fg:#FFFFFF;
+  --hero-muted:rgba(255,255,255,.72);
 }}
 </style>
 """,
@@ -119,7 +130,7 @@ st.markdown(
 <style>
 html, body, .stApp { font-family:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 .stApp { background:var(--bg); color:var(--text); }
-.block-container { padding-top:2rem; max-width:1400px; }
+.block-container { padding-top:1.4rem; max-width:1400px; }
 #MainMenu, footer { visibility:hidden; }
 header[data-testid="stHeader"] { background:transparent; }
 hr { border-color:var(--border) !important; }
@@ -127,59 +138,130 @@ hr { border-color:var(--border) !important; }
 h1, h2, h3, h4, h5, h6,
 .stApp [data-testid="stMarkdown"] p, .stApp [data-testid="stMarkdown"] li,
 .stApp [data-testid="stWidgetLabel"] p { color:var(--text); }
+h2, h3 { font-weight:800 !important; letter-spacing:-0.02em; }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color:var(--muted) !important; }
 
 section[data-testid="stSidebar"] { background:var(--sidebar); border-right:1px solid var(--border); }
 
-.hero { background:var(--primary); padding:22px 28px; border-radius:12px; margin-bottom:22px; box-shadow:var(--shadow); }
-.hero p.hero-title { font-size:1.8rem; font-weight:700; margin:0; color:#FFFFFF !important; letter-spacing:-0.01em; }
-.hero p.hero-sub { font-size:0.98rem; margin:6px 0 0 0; color:rgba(255,255,255,.88) !important; }
+/* ---------- TOP BRAND BAR ---------- */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:6px 4px 18px 4px;
+  border-bottom:1px solid var(--border); margin-bottom:26px; }
+.brand { font-size:1.7rem; font-weight:900; font-style:italic; letter-spacing:-0.03em; color:var(--text); margin:0; }
+.brand span { color:var(--hero-accent-top, var(--primary-text)); }
+.topbar-badge { background:var(--cta); color:var(--cta-text); font-weight:800; font-size:.82rem;
+  padding:10px 18px; border-radius:8px; letter-spacing:.02em; box-shadow:0 0 22px rgba(198,255,0,.28); }
 
-div[data-testid="stMetric"] { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+/* ---------- HERO ---------- */
+.hero { background:var(--hero-bg); border:1px solid var(--border); border-radius:20px; padding:44px 44px 36px 44px;
+  margin-bottom:28px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.hero::before { content:""; position:absolute; top:-120px; right:-80px; width:520px; height:520px; border-radius:50%;
+  background:radial-gradient(circle, rgba(198,255,0,.14) 0%, rgba(198,255,0,0) 65%); pointer-events:none; }
+.hero-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:36px; align-items:center; position:relative; z-index:1; }
+.hero p.hero-title { font-size:4rem; line-height:.98; font-weight:900; margin:0; color:var(--hero-fg) !important;
+  letter-spacing:-0.035em; text-transform:uppercase; }
+.hero p.hero-title em { font-style:normal; color:var(--hero-accent) !important; display:block; }
+.hero p.hero-sub { font-size:1.12rem; line-height:1.55; margin:20px 0 0 0; color:var(--hero-muted) !important; max-width:520px; }
+.hero-chips { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+.chip { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+  border-radius:12px; padding:12px 16px; }
+.chip-ring { width:40px; height:40px; border-radius:50%; border:3px solid var(--hero-accent); display:flex; align-items:center;
+  justify-content:center; font-weight:800; font-size:.9rem; color:#FFFFFF; flex-shrink:0; }
+.chip b { display:block; color:#FFFFFF; font-size:.92rem; font-weight:700; line-height:1.2; }
+.chip small { color:rgba(255,255,255,.6); font-size:.78rem; }
+
+/* right side: stacked "phone" panels */
+.hero-right { display:flex; gap:16px; justify-content:center; align-items:flex-start; }
+.phone { background:#1A1A1A; border:5px solid #2B2B2B; border-radius:30px; padding:18px 16px; width:230px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5); }
+.phone.offset { margin-top:36px; }
+.phone-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.phone-icon { width:34px; height:34px; border-radius:50%; background:rgba(198,255,0,.16); color:#C6FF00;
+  display:flex; align-items:center; justify-content:center; font-size:1rem; }
+.phone-head b { color:#FFFFFF; font-size:.98rem; font-weight:800; line-height:1.15; }
+.big-num { text-align:center; font-size:3.3rem; font-weight:900; color:#C6FF00; line-height:1; margin:6px 0 2px 0;
+  text-shadow:0 0 22px rgba(198,255,0,.45); }
+.big-lbl { text-align:center; color:#9A9A9A; font-size:.78rem; font-weight:700; letter-spacing:.12em; margin-bottom:14px; }
+.bars { display:flex; align-items:flex-end; gap:4px; height:78px; }
+.bars i { flex:1; background:#C6FF00; border-radius:2px; display:block; }
+.layer-row { display:flex; align-items:center; gap:12px; background:#101010; border:1px solid #2A2A2A; border-radius:14px;
+  padding:12px 12px; margin-bottom:10px; }
+.layer-row.hl { background:#232B08; border-color:rgba(198,255,0,.45); }
+.layer-dot { width:32px; height:32px; border-radius:50%; background:#C6FF00; color:#0A0A0A; font-weight:900; display:flex;
+  align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0; }
+.layer-row b { color:#FFFFFF; font-size:.92rem; display:block; line-height:1.2; }
+.layer-row small { color:#9A9A9A; font-size:.74rem; }
+.layer-row.hl b { color:#C6FF00; }
+
+/* ---------- SECTION HEADING ---------- */
+.section-head { text-align:center; margin:6px 0 20px 0; }
+.section-head p { font-size:2rem; font-weight:900; color:var(--text) !important; margin:0; text-transform:uppercase;
+  letter-spacing:-0.02em; }
+.section-head p em { font-style:normal; color:var(--primary-text) !important; }
+
+/* ---------- METRICS ---------- */
+div[data-testid="stMetric"] { background:var(--surface); border:1px solid var(--border); border-radius:14px;
   padding:16px 20px; box-shadow:var(--shadow); }
 div[data-testid="stMetric"] label, div[data-testid="stMetricLabel"] p { color:var(--muted) !important; font-weight:500 !important; }
-div[data-testid="stMetricValue"] { color:var(--primary-text) !important; font-weight:700 !important; font-size:1.8rem !important; }
+div[data-testid="stMetricValue"] { color:var(--primary-text) !important; font-weight:800 !important; font-size:1.8rem !important; }
 
+/* ---------- BUTTONS ---------- */
 button[kind="primary"], button[data-testid="stBaseButton-primary"] {
   background:var(--cta) !important; border:1px solid var(--cta) !important; border-radius:10px !important;
-  font-weight:600 !important; box-shadow:var(--shadow) !important; }
-button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p { color:var(--cta-text) !important; }
+  font-weight:800 !important; box-shadow:0 0 20px rgba(198,255,0,.18) !important; text-transform:uppercase; letter-spacing:.02em; }
+button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p { color:var(--cta-text) !important; font-weight:800 !important; }
 button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
-  background:var(--cta-hover) !important; border-color:var(--cta-hover) !important; }
+  background:var(--cta-hover) !important; border-color:var(--cta-hover) !important; transform:translateY(-1px); }
 
 button[kind="secondary"], button[data-testid="stBaseButton-secondary"] {
   background:var(--surface) !important; border:1px solid var(--border_strong) !important;
-  border-radius:10px !important; font-weight:600 !important; }
+  border-radius:10px !important; font-weight:700 !important; }
 button[kind="secondary"] p, button[data-testid="stBaseButton-secondary"] p { color:var(--primary-text) !important; }
 button[kind="secondary"]:hover, button[data-testid="stBaseButton-secondary"]:hover { border-color:var(--primary-text) !important; }
 button:focus-visible { outline:2px solid var(--primary-text) !important; outline-offset:2px; }
 
-div[data-baseweb="tab-list"] { gap:4px; border-bottom:1px solid var(--border); }
-button[data-baseweb="tab"] { background:transparent; }
-button[data-baseweb="tab"] p { color:var(--muted); font-weight:600; font-size:1rem; }
-button[data-baseweb="tab"][aria-selected="true"] p { color:var(--primary-text); }
-div[data-baseweb="tab-highlight"] { background:var(--primary-text) !important; height:3px !important; }
+/* ---------- TABS (pill style) ---------- */
+div[data-baseweb="tab-list"] { gap:10px; border-bottom:none; background:var(--surface); border:1px solid var(--border);
+  padding:8px; border-radius:16px; margin-bottom:10px; flex-wrap:wrap; }
+button[data-baseweb="tab"] { background:transparent; border-radius:10px; padding:10px 20px; height:auto; transition:background .15s; }
+button[data-baseweb="tab"]:hover { background:var(--primary-soft); }
+button[data-baseweb="tab"] p { color:var(--muted); font-weight:700; font-size:.98rem; }
+button[data-baseweb="tab"][aria-selected="true"] { background:var(--cta); box-shadow:0 0 18px rgba(198,255,0,.25); }
+button[data-baseweb="tab"][aria-selected="true"] p { color:var(--cta-text) !important; font-weight:800; }
+div[data-baseweb="tab-highlight"] { background:transparent !important; height:0 !important; }
 div[data-baseweb="tab-border"] { background:transparent !important; }
+div[data-baseweb="tab-panel"] { padding-top:18px; }
 
+/* ---------- INPUTS ---------- */
 div[data-baseweb="select"] > div, div[data-baseweb="input"] > div, .stDateInput input, .stTextInput input {
-  background:var(--surface) !important; border-color:var(--border) !important; }
+  background:var(--surface) !important; border-color:var(--border) !important; border-radius:10px !important; }
 div[data-baseweb="select"] *, .stDateInput input, .stTextInput input { color:var(--text); }
 div[data-baseweb="popover"] ul, div[data-baseweb="popover"] > div { background:var(--surface) !important; }
 li[role="option"] { color:var(--text) !important; }
 li[role="option"]:hover, li[aria-selected="true"] { background:var(--primary-soft) !important; }
 
 div[data-testid="stFileUploaderDropzone"] { background:var(--surface) !important; border:1.5px dashed var(--border_strong);
-  border-radius:12px; }
+  border-radius:16px; padding:28px; }
 div[data-testid="stFileUploaderDropzone"]:hover { border-color:var(--primary-text); }
 div[data-testid="stFileUploaderDropzone"] span, div[data-testid="stFileUploaderDropzone"] small { color:var(--muted) !important; }
 div[data-testid="stFileUploaderFile"], div[data-testid="stFileUploaderFile"] * { color:var(--text) !important; }
 
-div[data-testid="stVerticalBlockBorderWrapper"] { background:var(--surface); border-color:var(--border) !important; border-radius:12px; }
-div[data-testid="stDataFrame"] { border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background:var(--surface); border-color:var(--border) !important; border-radius:14px; }
+div[data-testid="stDataFrame"] { border:1px solid var(--border); border-radius:12px; overflow:hidden; }
 div[data-testid="stAlert"], div[data-testid="stAlert"] p { color:var(--text) !important; }
 
 .status-pill { display:inline-block; padding:5px 12px; border-radius:999px; background:var(--ok-bg);
-  border:1px solid var(--ok); color:var(--ok); font-size:0.82rem; font-weight:600; }
+  border:1px solid var(--ok); color:var(--ok); font-size:0.82rem; font-weight:700; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 980px) {
+  .hero { padding:28px 22px; }
+  .hero-grid { grid-template-columns:1fr; }
+  .hero p.hero-title { font-size:2.6rem; }
+  .hero-right { justify-content:flex-start; overflow-x:auto; }
+  .phone { width:210px; flex-shrink:0; }
+  .topbar-badge { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 """,
     unsafe_allow_html=True,
@@ -700,12 +782,55 @@ except Exception as e:
     st.error(f"Cannot connect to PostgreSQL. Check the DB settings or Secrets.\n\n{e}")
     st.stop()
 
+# ---- TOP BRAND BAR ----
+st.markdown(
+    """
+<div class="topbar">
+<p class="brand">DATA<span>VAULT</span></p>
+<div class="topbar-badge">MEDALLION WAREHOUSE</div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
+# ---- HERO ----
 st.markdown(
     """
 <div class="hero">
-<p class="hero-title">dataVault Analytics Platform</p>
-<p class="hero-sub">Medallion data warehouse with Bronze, Silver and Gold layers. Live ingestion, audit history and data quality.</p>
+<div class="hero-grid">
+<div>
+<p class="hero-title">Raw data in.<em>Gold out.</em></p>
+<p class="hero-sub">dataVault turns messy CSV files into clean, business-ready tables. Medallion warehouse with Bronze, Silver and Gold layers, live ingestion, audit history and data quality checks.</p>
+<div class="hero-chips">
+<div class="chip"><div class="chip-ring">6</div><div><b>Source files</b><small>CRM + ERP CSVs</small></div></div>
+<div class="chip"><div class="chip-ring">3</div><div><b>Data layers</b><small>Bronze, Silver, Gold</small></div></div>
+<div class="chip"><div class="chip-ring">✓</div><div><b>Audit trail</b><small>Every upload backed up</small></div></div>
 </div>
+</div>
+<div class="hero-right">
+<div class="phone">
+<div class="phone-head"><div class="phone-icon">⚡</div><b>Pipeline<br>Status</b></div>
+<div class="big-num">3</div>
+<div class="big-lbl">LAYERS LIVE</div>
+<div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:75%"></i><i style="height:68%"></i><i style="height:90%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:70%"></i><i style="height:55%"></i></div>
+</div>
+<div class="phone offset">
+<div class="phone-head"><div class="phone-icon">🏆</div><b>Medallion<br>Layers</b></div>
+<div class="layer-row"><div class="layer-dot">B</div><div><b>Bronze</b><small>Raw uploads</small></div></div>
+<div class="layer-row"><div class="layer-dot">S</div><div><b>Silver</b><small>Cleaned data</small></div></div>
+<div class="layer-row hl"><div class="layer-dot">G</div><div><b>Gold</b><small>Final, download ready</small></div></div>
+</div>
+</div>
+</div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
+# ---- SECTION HEADING ----
+st.markdown(
+    """
+<div class="section-head"><p>One pipeline. <em>Six steps.</em></p></div>
 """,
     unsafe_allow_html=True,
 )
