@@ -96,17 +96,20 @@ st.markdown(
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {{
-  --bg:{T['bg']}; --surface:{T['surface']}; --sidebar:{T['sidebar']};
-  --border:{T['border']}; --border_strong:{T['border_strong']};
-  --text:{T['text']}; --muted:{T['muted']};
-  --primary:{T['primary']}; --primary-text:{T['primary-text']}; --primary-soft:{T['primary-soft']};
-  --cta:{T['cta']}; --cta-hover:{T['cta_hover']}; --cta-text:{T['cta_text']};
-  --shadow:{T['shadow']}; --ok:{T['ok']}; --ok-bg:{T['ok-bg']};
+  --bg:{T.get('bg', '#0F172A')}; --surface:{T.get('surface', '#172036')}; --sidebar:{T.get('sidebar', '#0B1220')};
+  --border:{T.get('border', '#2A3A55')}; --border_strong:{T.get('border_strong', '#3B4D6B')};
+  --text:{T.get('text', '#E2E8F0')}; --muted:{T.get('muted', '#94A3B8')};
+  --primary:{T.get('primary', '#4338CA')};
+  --primary-text:{T.get('primary-text') or T.get('primary_text') or '#A5B4FC'};
+  --primary-soft:{T.get('primary-soft') or T.get('primary_soft') or '#1E2A4A'};
+  --cta:{T.get('cta', '#F59E0B')}; --cta-hover:{T.get('cta_hover', '#FBBF24')}; --cta-text:{T.get('cta_text', '#1B1405')};
+  --shadow:{T.get('shadow', '0 1px 3px rgba(0,0,0,.4)')};
+  --ok:{T.get('ok', '#4ADE80')}; --ok-bg:{T.get('ok-bg') or T.get('ok_bg') or 'rgba(74,222,128,.12)'};
 }}
 </style>
 """,
     unsafe_allow_html=True,
-) 
+)
 
 st.markdown(
     """
