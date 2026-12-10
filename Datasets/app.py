@@ -99,14 +99,14 @@ st.markdown(
   --bg:{T['bg']}; --surface:{T['surface']}; --sidebar:{T['sidebar']};
   --border:{T['border']}; --border_strong:{T['border_strong']};
   --text:{T['text']}; --muted:{T['muted']};
-  --primary:{T['primary']}; --primary-text:{T['primary_text']}; --primary-soft:{T['primary_soft']};
+  --primary:{T['primary']}; --primary-text:{T['primary-text']}; --primary-soft:{T['primary-soft']};
   --cta:{T['cta']}; --cta-hover:{T['cta_hover']}; --cta-text:{T['cta_text']};
-  --shadow:{T['shadow']}; --ok:{T['ok']}; --ok-bg:{T['ok_bg']};
+  --shadow:{T['shadow']}; --ok:{T['ok']}; --ok-bg:{T['ok-bg']};
 }}
 </style>
 """,
     unsafe_allow_html=True,
-)
+) 
 
 st.markdown(
     """
